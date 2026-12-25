@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- VISHIFY UG signature V frame (monochrome white on transparent) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4.8,4.6 L12.0,19.8 L19.2,4.6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.0" />
+
+    <!-- Center play emblem nested inside the V -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.4,6.7 L14.9,9.5 L10.4,12.3 Z" />
+
+    <!-- Left audio waveform pulse -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M1.6,12.0 L2.8,12.0 L4.0,8.9 L5.2,14.8 L6.4,11.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.65" />
+
+    <!-- Right audio waveform pulse -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M17.6,11.8 L18.8,14.8 L20.0,8.9 L21.2,12.0 L22.4,12.0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.65" />
+
+</vector>

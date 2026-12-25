@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "860835906696",
+    "firebase_url": "https://vishify-ug-default-rtdb.firebaseio.com",
+    "project_id": "vishify-ug",
+    "storage_bucket": "vishify-ug.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860835906696:android:c6d875b7fc112c85910b3d",
+        "android_client_info": {
+          "package_name": "com.vishify.ug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "860835906696-38ngon05bi1uahp9d7ofonbbnb2ra5fb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.vishify.ug",
+            "certificate_hash": "dc3f5462bc444fbbfe130455b12b198c0aeeba7f"
+          }
+        },
+        {
+          "client_id": "860835906696-gfql3gi81csq318r7c4qd0fcfqdd87qj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDp3woWS6vKdGcOAil1VD2vxmDrWrPi7N0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "860835906696-gfql3gi81csq318r7c4qd0fcfqdd87qj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

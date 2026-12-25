@@ -1,0 +1,85 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasPasscodeSuperAdminRecord() {
+      return firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
+        firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.get('active', true) == true &&
+        firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.get('role', '') == 'super_admin' &&
+        firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.get('passcodeVerified', false) == true;
+    }
+
+    function isSuperAdminUser() {
+      return isSignedIn() && (
+        ('email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true &&
+         'email' in request.auth.token &&
+         request.auth.token.email == 'birungicatherine069@gmail.com') ||
+        ('superAdmin' in request.auth.token &&
+         request.auth.token.superAdmin == true &&
+         'admin' in request.auth.token &&
+         request.auth.token.admin == true &&
+         'role' in request.auth.token &&
+         request.auth.token.role == 'super_admin') ||
+        hasPasscodeSuperAdminRecord()
+      );
+    }
+
+    function hasActiveAdminRecord() {
+      return firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
+        (!('active' in firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data) ||
+         firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.active == true);
+    }
+
+    function isAdminUser() {
+      return isSignedIn() && (
+        isSuperAdminUser() ||
+        ('admin' in request.auth.token && request.auth.token.admin == true) ||
+        hasActiveAdminRecord()
+      );
+    }
+
+    function isNotRestrictedUser() {
+      return isSignedIn() && (
+        !firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) ||
+        !('accountStatus' in firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data) ||
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.accountStatus != 'restricted'
+      );
+    }
+
+    match /tracks/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdminUser());
+      allow create, update: if isSignedIn()
+        && isNotRestrictedUser()
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size <= 50 * 1024 * 1024
+        && request.resource.contentType.matches('audio/.*');
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isSuperAdminUser());
+    }
+
+    match /covers/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdminUser());
+      allow create, update: if isSignedIn()
+        && isNotRestrictedUser()
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isSuperAdminUser());
+    }
+
+    match /avatars/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isSuperAdminUser());
+    }
+  }
+}

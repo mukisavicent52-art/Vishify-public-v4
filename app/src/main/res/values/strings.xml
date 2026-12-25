@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Vishify UG</string>
+    <string name="app_tagline">Your Music. Your Culture. Your Sound.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_profile">Profile</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="sign_in_email">Sign In</string>
+    <string name="create_account">Create Account</string>
+    <string name="continue_as_guest">Continue as Guest</string>
+    <string name="search_hint">Songs, artists, playlists, genres...</string>
+    <string name="empty_search_prompt">Start typing to search</string>
+    <string name="empty_search_results">No results for your search</string>
+    <string name="empty_recent_searches">No recent searches</string>
+    <string name="lyrics_not_added">Lyrics unavailable</string>
+    <string name="lyrics_instrumental">Instrumental - No lyrics</string>
+    <string name="mini_player_idle_title">No track playing</string>
+    <string name="mini_player_idle_subtitle">Tap a track to start streaming</string>
+    <string name="mini_player_tap_resume_prefix">Ready to play • </string>
+    <string name="local_sync_tab_title">Local Sync</string>
+    <string name="local_sync_header_title">Favorite Local Tracks Sync</string>
+    <string name="local_sync_header_subtitle">Pick audio files from this device to sync favorites across all your signed-in devices via Firebase Firestore.</string>
+    <string name="local_sync_pick_button">Sync Local Audio</string>
+    <string name="local_sync_empty_title">No synced local favorites yet</string>
+    <string name="local_sync_empty_subtitle">Choose local MP3, M4A, WAV, or FLAC files from your device to back up favorites and play or playlist them on any signed-in device.</string>
+</resources>

@@ -1,0 +1,653 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Vishify UG user profile",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "User email address" },
+        "avatarUrl": { "type": "string", "description": "Optional profile avatar URL" },
+        "accountStatus": { "type": "string", "enum": ["active", "restricted"], "description": "Admin-enforced account restriction status" },
+        "restrictionReason": { "type": "string", "description": "Optional restriction reason" },
+        "restrictedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of restriction" },
+        "restrictedBy": { "type": "string", "description": "Admin UID who set status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "LikedTrack": {
+      "title": "LikedTrack",
+      "description": "Track saved to a user's liked songs",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "trackId": { "type": "string", "description": "Referenced track document ID" },
+        "title": { "type": "string", "description": "Track title snapshot" },
+        "artistName": { "type": "string", "description": "Artist name snapshot" },
+        "coverUrl": { "type": "string", "description": "Optional artwork URL" },
+        "genre": { "type": "string", "description": "Track genre" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when liked" }
+      },
+      "required": ["userId", "trackId", "title", "artistName", "genre", "createdAt"]
+    },
+    "RecentSearch": {
+      "title": "RecentSearch",
+      "description": "Recent user search query",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "query": { "type": "string", "description": "Search query string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "query", "createdAt"]
+    },
+    "ListeningHistoryEntry": {
+      "title": "ListeningHistoryEntry",
+      "description": "Recently played track log",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "trackId": { "type": "string", "description": "Played track ID" },
+        "title": { "type": "string", "description": "Track title" },
+        "artistName": { "type": "string", "description": "Artist name" },
+        "coverUrl": { "type": "string", "description": "Optional artwork URL" },
+        "playedAt": { "type": "string", "format": "date-time", "description": "Server playback timestamp" }
+      },
+      "required": ["userId", "trackId", "title", "artistName", "playedAt"]
+    },
+    "FavoriteLocalTrack": {
+      "title": "FavoriteLocalTrack",
+      "description": "User's favorite local audio track synced across signed-in devices via Firestore and Firebase Storage",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "trackId": { "type": "string", "description": "Deterministic or document track ID matching ^[a-zA-Z0-9_-]+$" },
+        "title": { "type": "string", "description": "Track title" },
+        "artistName": { "type": "string", "description": "Artist name" },
+        "album": { "type": "string", "description": "Optional album name" },
+        "genre": { "type": "string", "description": "Track genre" },
+        "durationMs": { "type": "integer", "description": "Track duration in milliseconds" },
+        "fileName": { "type": "string", "description": "Original local audio filename" },
+        "fileSizeBytes": { "type": "integer", "description": "Local audio file size in bytes" },
+        "audioFormat": { "type": "string", "description": "Optional audio extension/format" },
+        "deviceName": { "type": "string", "description": "Optional source device label" },
+        "contentFingerprint": { "type": "string", "description": "SHA-256 fingerprint of the local audio file" },
+        "cloudAudioUrl": { "type": "string", "description": "Optional Firebase Storage download URL for cross-device playback" },
+        "storagePath": { "type": "string", "description": "Optional Firebase Storage object path for audio" },
+        "coverUrl": { "type": "string", "description": "Optional artwork download URL" },
+        "coverStoragePath": { "type": "string", "description": "Optional Firebase Storage path for extracted cover art" },
+        "favorite": { "type": "boolean", "description": "Favorite flag for synced local track" },
+        "syncStatus": { "type": "string", "enum": ["local_only", "syncing", "synced", "sync_error"], "description": "Cross-device sync state" },
+        "lastSyncedAt": { "type": "string", "format": "date-time", "description": "Last successful cloud sync timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "trackId", "title", "artistName", "genre", "durationMs", "fileName", "fileSizeBytes", "contentFingerprint", "favorite", "syncStatus", "createdAt", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Account or upload notification for a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Recipient UID" },
+        "title": { "type": "string", "description": "Notification title" },
+        "message": { "type": "string", "description": "Notification body" },
+        "category": { "type": "string", "description": "upload_approved, upload_under_review, upload_rejected, playlist, announcement, moderation, release, account, system" },
+        "readFlag": { "type": "boolean", "description": "Whether user has read notification" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "title", "message", "category", "readFlag", "createdAt", "updatedAt"]
+    },
+    "Track": {
+      "title": "Track",
+      "description": "Shared MusicTrack contract across Listener APK and Admin APK",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Song title" },
+        "artistId": { "type": "string", "description": "Optional linked artist ID" },
+        "artistName": { "type": "string", "description": "Artist display name" },
+        "albumId": { "type": "string", "description": "Optional album ID" },
+        "album": { "type": "string", "description": "Optional album title" },
+        "genreId": { "type": "string", "description": "Optional genre ID" },
+        "genre": { "type": "string", "description": "Genre label" },
+        "releaseDate": { "type": "string", "description": "Optional release date (YYYY-MM-DD)" },
+        "trackNumber": { "type": "integer", "description": "Optional album track number" },
+        "description": { "type": "string", "description": "Optional track description or credits" },
+        "explicitContent": { "type": "boolean", "description": "Explicit content indicator" },
+        "audioQuality": { "type": "string", "description": "Audio bitrate or quality label" },
+        "coverUrl": { "type": "string", "description": "Cover artwork URL" },
+        "artworkStorageRef": { "type": "string", "description": "Stable artwork storage path or reference" },
+        "audioUrl": { "type": "string", "description": "Audio stream URL or secure storage URL" },
+        "durationMs": { "type": "integer", "description": "Track duration in milliseconds" },
+        "lyrics": { "type": "string", "description": "Plain or [mm:ss] timestamped lyrics" },
+        "lyricsRef": { "type": "string", "description": "Optional lyrics file reference" },
+        "uploaderId": { "type": "string", "description": "Creator or admin UID" },
+        "ownerType": { "type": "string", "enum": ["admin", "user"], "description": "Content owner classification" },
+        "ownerUid": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "isAdminUploaded": { "type": "boolean", "description": "True for official administrator-uploaded songs" },
+        "publicAccess": { "type": "boolean", "description": "True if public submission, false if private" },
+        "instrumental": { "type": "boolean", "description": "True if instrumental with no lyrics" },
+        "featured": { "type": "boolean", "description": "Admin-controlled featured hero flag" },
+        "trending": { "type": "boolean", "description": "Admin-controlled trending flag" },
+        "trendingOrder": { "type": "integer", "description": "Optional admin-controlled trending display order" },
+        "downloadable": { "type": "boolean", "description": "Whether rights holder permits offline download" },
+        "playCount": { "type": "integer", "description": "Optional aggregated play counter" },
+        "status": { "type": "string", "enum": ["draft", "pending", "under_review", "approved", "unpublished", "rejected", "private"], "description": "Catalogue & moderation lifecycle status" },
+        "rejectionReason": { "type": "string", "description": "Optional moderation note" },
+        "audioPublicId": { "type": "string", "description": "Optional Cloudinary audio public ID" },
+        "coverPublicId": { "type": "string", "description": "Optional Cloudinary cover public ID" },
+        "audioFormat": { "type": "string", "description": "Optional audio container format" },
+        "audioBytes": { "type": "integer", "description": "Optional audio file size in bytes" },
+        "songCode": { "type": "string", "description": "Permanent sequential Song ID (e.g. SNG001)" },
+        "audioAssetId": { "type": "string", "description": "Active audio asset ID (e.g. AUD001)" },
+        "coverAssetId": { "type": "string", "description": "Active cover asset ID (e.g. COV001)" },
+        "artistCode": { "type": "string", "description": "Linked permanent Artist ID (e.g. ART001)" },
+        "lyricsCode": { "type": "string", "description": "Linked permanent Lyrics ID (e.g. LYR001)" },
+        "lyricsStatus": { "type": "string", "enum": ["available", "missing", "draft", "needs_review"], "description": "Catalogue lyrics audit status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["title", "artistName", "genre", "audioUrl", "durationMs", "uploaderId", "publicAccess", "instrumental", "featured", "trending", "downloadable", "status", "createdAt", "updatedAt"]
+    },
+    "Artist": {
+      "title": "Artist",
+      "description": "Registered artist profile in Vishify UG catalogue",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Artist name" },
+        "imageUrl": { "type": "string", "description": "Optional portrait URL" },
+        "biography": { "type": "string", "description": "Artist biography" },
+        "country": { "type": "string", "description": "Optional artist country of origin (max 80 chars)" },
+        "primaryGenre": { "type": "string", "description": "Primary musical genre" },
+        "published": { "type": "boolean", "description": "Published visibility in catalogue" },
+        "verified": { "type": "boolean", "description": "Verified badge status" },
+        "trending": { "type": "boolean", "description": "Trending artist highlight" },
+        "popularOrder": { "type": "integer", "description": "Optional admin-controlled popular display order" },
+        "playCount": { "type": "integer", "description": "Optional aggregated artist play count" },
+        "artistCode": { "type": "string", "description": "Permanent sequential Artist ID (e.g. ART001)" },
+        "imageAssetId": { "type": "string", "description": "Active artist portrait asset ID (e.g. IMG001)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["name", "biography", "primaryGenre", "published", "createdAt", "updatedAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "User or curated playlist",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Playlist name" },
+        "description": { "type": "string", "description": "Optional playlist description" },
+        "coverUrl": { "type": "string", "description": "Optional playlist cover URL" },
+        "trackIds": { "type": "array", "description": "Ordered list of track IDs (max 100)" },
+        "ownerId": { "type": "string", "description": "Owner Firebase UID" },
+        "ownerName": { "type": "string", "description": "Owner display name" },
+        "visibility": { "type": "string", "enum": ["public", "private"], "description": "Playlist visibility" },
+        "ownerType": { "type": "string", "enum": ["admin", "user"], "description": "Playlist owner classification" },
+        "isAdminPlaylist": { "type": "boolean", "description": "True for official administrator-created playlists" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["name", "trackIds", "ownerId", "ownerName", "visibility", "createdAt", "updatedAt"]
+    },
+    "PlaylistEntry": {
+      "title": "PlaylistEntry",
+      "description": "Ordered song entry inside a playlist",
+      "type": "object",
+      "properties": {
+        "entryId": { "type": "string" },
+        "playlistId": { "type": "string" },
+        "songId": { "type": "string" },
+        "position": { "type": "integer" },
+        "addedBy": { "type": "string" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryId", "playlistId", "songId", "position", "addedBy", "addedAt"]
+    },
+    "MissingSongRequest": {
+      "title": "MissingSongRequest",
+      "description": "User-submitted request for a missing song on Vishify",
+      "type": "object",
+      "properties": {
+        "request_id": { "type": "string" },
+        "user_uid": { "type": "string" },
+        "user_name": { "type": "string" },
+        "song_title": { "type": "string" },
+        "artist_name": { "type": "string" },
+        "album": { "type": "string" },
+        "song_url": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "fulfilled"] },
+        "admin_note": { "type": "string" },
+        "fulfilled_track_id": { "type": "string" },
+        "duplicate_of": { "type": "string" },
+        "normalized_key": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["request_id", "user_uid", "song_title", "artist_name", "status", "created_at", "updated_at"]
+    },
+    "UserArtistOrderPreference": {
+      "title": "UserArtistOrderPreference",
+      "description": "Per-user custom artist tile order preference",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderedArtistIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "orderedArtistIds", "updatedAt"]
+    },
+    "Genre": {
+      "title": "Genre",
+      "description": "Registered music genre in the catalogue",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Genre display name" },
+        "description": { "type": "string", "description": "Optional genre description" },
+        "published": { "type": "boolean", "description": "Published visibility in discovery" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Optional server update timestamp" }
+      },
+      "required": ["name", "published", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform-wide release or announcement notification",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Announcement headline" },
+        "message": { "type": "string", "description": "Announcement details" },
+        "published": { "type": "boolean", "description": "Published visibility" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Optional server update timestamp" }
+      },
+      "required": ["title", "message", "published", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Track copyright or metadata report",
+      "type": "object",
+      "properties": {
+        "trackId": { "type": "string", "description": "Reported track ID" },
+        "reporterId": { "type": "string", "description": "Reporter UID" },
+        "reason": { "type": "string", "description": "Reason for report" },
+        "status": { "type": "string", "enum": ["open", "resolved"], "description": "Report resolution status" },
+        "resolutionNote": { "type": "string", "description": "Optional admin resolution note" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["trackId", "reporterId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "FcmToken": {
+      "title": "FcmToken",
+      "description": "Device FCM registration token for real-time push notifications",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "token": { "type": "string", "description": "FCM device token" },
+        "platform": { "type": "string", "enum": ["android"], "description": "Client platform" },
+        "enabled": { "type": "boolean", "description": "Whether push notifications are enabled" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "token", "platform", "enabled", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Administrator role registry document",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Administrator Firebase UID" },
+        "email": { "type": "string", "description": "Admin email address" },
+        "role": { "type": "string", "enum": ["moderator", "editor", "super_admin"], "description": "Administrator role tier (delegated moderator/editor or passcode-verified super_admin)" },
+        "active": { "type": "boolean", "description": "Whether administrator access is active" },
+        "passcodeVerified": { "type": "boolean", "description": "True when enrolled using the active server-verified admin passcode" },
+        "permissions": { "type": "array", "description": "Fine-grained admin capabilities" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Optional update timestamp" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Platform feature toggles and maintenance controls",
+      "type": "object",
+      "properties": {
+        "uploadsEnabled": { "type": "boolean" },
+        "moderationRequired": { "type": "boolean" },
+        "allowListenerDownloads": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string" },
+        "minSupportedVersion": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uploadsEnabled", "moderationRequired", "allowListenerDownloads", "maintenanceMode", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable administrative audit trail record",
+      "type": "object",
+      "properties": {
+        "activityCode": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "previousValue": { "type": "string" },
+        "newValue": { "type": "string" },
+        "result": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetType", "targetId", "createdAt"]
+    },
+    "IdCounter": {
+      "title": "IdCounter",
+      "description": "Atomic sequential counter for permanent IDs",
+      "type": "object",
+      "properties": {
+        "prefix": { "type": "string", "enum": ["SNG", "ART", "AUD", "COV", "IMG", "LYR", "BAT", "ACT", "DEL"] },
+        "counterKey": { "type": "string" },
+        "nextNumber": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["prefix", "counterKey", "nextNumber", "updatedAt"]
+    },
+    "IdRegistryEntry": {
+      "title": "IdRegistryEntry",
+      "description": "Permanent non-deletable reservation record preventing ID reuse",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "entityType": { "type": "string" },
+        "targetDocId": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "replaced", "deleted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "entityType", "targetDocId", "status", "createdAt", "updatedAt"]
+    },
+    "MediaAssetRecord": {
+      "title": "MediaAssetRecord",
+      "description": "Versioned media asset linked to a permanent Song or Artist ID",
+      "type": "object",
+      "properties": {
+        "assetCode": { "type": "string" },
+        "assetType": { "type": "string", "enum": ["audio", "cover", "artist_image", "lyrics"] },
+        "parentType": { "type": "string", "enum": ["song", "artist"] },
+        "parentDocId": { "type": "string" },
+        "parentCode": { "type": "string" },
+        "url": { "type": "string" },
+        "publicId": { "type": "string" },
+        "format": { "type": "string" },
+        "bytes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "replaced", "deleted"] },
+        "previousAssetCode": { "type": "string" },
+        "replacedByAssetCode": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assetCode", "assetType", "parentType", "parentDocId", "parentCode", "url", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "LyricsRecord": {
+      "title": "LyricsRecord",
+      "description": "Canonical lyrics record linked to a Song ID",
+      "type": "object",
+      "properties": {
+        "lyricsCode": { "type": "string" },
+        "songDocId": { "type": "string" },
+        "songCode": { "type": "string" },
+        "songTitle": { "type": "string" },
+        "artistName": { "type": "string" },
+        "format": { "type": "string", "enum": ["plain", "lrc"] },
+        "content": { "type": "string" },
+        "status": { "type": "string", "enum": ["available", "missing", "draft", "needs_review"] },
+        "published": { "type": "boolean" },
+        "version": { "type": "integer" },
+        "validationNotes": { "type": "string" },
+        "sourceFile": { "type": "string" },
+        "batchCode": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "updatedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lyricsCode", "songDocId", "songCode", "songTitle", "artistName", "format", "content", "status", "published", "version", "updatedByUid", "updatedByEmail", "createdAt", "updatedAt"]
+    },
+    "LyricsVersionEntry": {
+      "title": "LyricsVersionEntry",
+      "description": "Immutable lyrics revision snapshot",
+      "type": "object",
+      "properties": {
+        "versionNumber": { "type": "integer" },
+        "content": { "type": "string" },
+        "format": { "type": "string", "enum": ["plain", "lrc"] },
+        "status": { "type": "string", "enum": ["available", "missing", "draft", "needs_review"] },
+        "editedByUid": { "type": "string" },
+        "editedByEmail": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["versionNumber", "content", "format", "status", "editedByUid", "editedByEmail", "reason", "createdAt"]
+    },
+    "LyricsImportBatch": {
+      "title": "LyricsImportBatch",
+      "description": "Lyrics bulk import batch history and retry tracking",
+      "type": "object",
+      "properties": {
+        "batchCode": { "type": "string" },
+        "adminUid": { "type": "string" },
+        "adminEmail": { "type": "string" },
+        "sourceFile": { "type": "string" },
+        "sourceType": { "type": "string" },
+        "approvalMode": { "type": "string", "enum": ["manual", "auto"] },
+        "totalRecords": { "type": "integer" },
+        "matchedRecords": { "type": "integer" },
+        "failedRecords": { "type": "integer" },
+        "draftRecords": { "type": "integer" },
+        "publishedRecords": { "type": "integer" },
+        "completionStatus": { "type": "string" },
+        "failedDetails": { "type": "array" },
+        "processedKeys": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchCode", "adminUid", "adminEmail", "sourceFile", "sourceType", "approvalMode", "totalRecords", "matchedRecords", "failedRecords", "draftRecords", "publishedRecords", "completionStatus", "failedDetails", "processedKeys", "createdAt", "updatedAt"]
+    },
+    "DeletedRecordEntry": {
+      "title": "DeletedRecordEntry",
+      "description": "Immutable tombstone for deleted records and retired IDs",
+      "type": "object",
+      "properties": {
+        "deletedCode": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityCode": { "type": "string" },
+        "entityDocId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "relatedSummary": { "type": "string" },
+        "deletedByUid": { "type": "string" },
+        "deletedByEmail": { "type": "string" },
+        "deletedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deletedCode", "entityType", "entityCode", "entityDocId", "displayName", "relatedSummary", "deletedByUid", "deletedByEmail", "deletedAt"]
+    },
+    "AnalyticsSummary": {
+      "title": "AnalyticsSummary",
+      "description": "Aggregated platform streaming and catalogue telemetry",
+      "type": "object",
+      "properties": {
+        "totalPlays": { "type": "integer" },
+        "totalDownloads": { "type": "integer" },
+        "totalTracks": { "type": "integer" },
+        "approvedTracks": { "type": "integer" },
+        "pendingTracks": { "type": "integer" },
+        "underReviewTracks": { "type": "integer" },
+        "rejectedTracks": { "type": "integer" },
+        "totalUsers": { "type": "integer" },
+        "openReports": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "AdminNotificationLog": {
+      "title": "AdminNotificationLog",
+      "description": "Notification dispatch history stored in Firestore",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "audience": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "recipientCount": { "type": "integer" },
+        "deliveryStatus": { "type": "string" },
+        "deliveryDetail": { "type": "string" },
+        "sentByUid": { "type": "string" },
+        "sentByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "category", "audience", "recipientCount", "deliveryStatus", "sentByUid", "createdAt"]
+    },
+    "SecurityPasscodeConfig": {
+      "title": "SecurityPasscodeConfig",
+      "description": "Firebase-only PBKDF2-HMAC-SHA256 passcode configuration managed exclusively by the single-owner Super Admin",
+      "type": "object",
+      "properties": {
+        "hashHex": { "type": "string" },
+        "saltHex": { "type": "string" },
+        "iterations": { "type": "integer" },
+        "algorithm": { "type": "string", "enum": ["PBKDF2WithHmacSHA256"] },
+        "codeSha256": { "type": "string", "description": "SHA-256 hex digest used by Firestore Security Rules to verify active admin code enrollment" },
+        "enabled": { "type": "boolean" },
+        "passcodeVersion": { "type": "integer" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hashHex", "saltHex", "iterations", "algorithm", "enabled", "passcodeVersion", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/securityConfig/{docId}": {
+      "schema": { "$ref": "#/entities/SecurityPasscodeConfig" },
+      "description": "Firebase-only PBKDF2 passcode configuration (Super Admin write, active Admin get) and per-admin attempt lockouts"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin UID & role registry"
+    },
+    "/platformConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Platform feature flags (signed-in read, Super Admin write)"
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable administrative audit trail"
+    },
+    "/analytics/{docId}": {
+      "schema": { "$ref": "#/entities/AnalyticsSummary" },
+      "description": "Platform analytics summary"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents"
+    },
+    "/users/{userId}/liked/{trackId}": {
+      "schema": { "$ref": "#/entities/LikedTrack" },
+      "description": "User's liked tracks"
+    },
+    "/users/{userId}/recentSearches/{searchId}": {
+      "schema": { "$ref": "#/entities/RecentSearch" },
+      "description": "User's recent search history"
+    },
+    "/users/{userId}/listeningHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/ListeningHistoryEntry" },
+      "description": "User's recently played track history"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "User-specific notifications"
+    },
+    "/users/{userId}/fcmTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/FcmToken" },
+      "description": "User FCM push notification device tokens"
+    },
+    "/users/{userId}/favoriteLocalTracks/{trackId}": {
+      "schema": { "$ref": "#/entities/FavoriteLocalTrack" },
+      "description": "User's favorite local tracks synchronized across devices"
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserArtistOrderPreference" },
+      "description": "Per-user personal display preferences such as custom artist tile order"
+    },
+    "/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/Track" },
+      "description": "Public approved catalogue and private user uploads"
+    },
+    "/artists/{artistId}": {
+      "schema": { "$ref": "#/entities/Artist" },
+      "description": "Published artist profiles"
+    },
+    "/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/Playlist" },
+      "description": "User and public curated playlists"
+    },
+    "/playlists/{playlistId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/PlaylistEntry" },
+      "description": "Ordered song entries for playlists"
+    },
+    "/missing_song_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/MissingSongRequest" },
+      "description": "Missing song requests submitted by users and managed by Super Admins"
+    },
+    "/genres/{genreId}": {
+      "schema": { "$ref": "#/entities/Genre" },
+      "description": "Catalogue genres"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Platform announcements and new release alerts"
+    },
+    "/adminNotificationLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminNotificationLog" },
+      "description": "Admin notification dispatch history"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Copyright and content reports"
+    },
+    "/idCounters/{counterId}": {
+      "schema": { "$ref": "#/entities/IdCounter" },
+      "description": "Atomic sequential counters for permanent IDs"
+    },
+    "/idRegistry/{code}": {
+      "schema": { "$ref": "#/entities/IdRegistryEntry" },
+      "description": "Permanent non-deletable ID reservation registry"
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAssetRecord" },
+      "description": "Versioned media asset history linked to Song and Artist IDs"
+    },
+    "/lyricsRecords/{lyricsId}": {
+      "schema": { "$ref": "#/entities/LyricsRecord" },
+      "description": "Canonical lyrics records (published readable by signed-in users, drafts admin-only)"
+    },
+    "/lyricsRecords/{lyricsId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/LyricsVersionEntry" },
+      "description": "Immutable lyrics version history"
+    },
+    "/lyricsImportBatches/{batchId}": {
+      "schema": { "$ref": "#/entities/LyricsImportBatch" },
+      "description": "Lyrics batch import logs and retry-safe processed keys"
+    },
+    "/deletedRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/DeletedRecordEntry" },
+      "description": "Immutable deletion tombstones for retired permanent IDs"
+    }
+  }
+}

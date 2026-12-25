@@ -1,0 +1,6 @@
+{
+  "name": "Vishify UG",
+  "description": "Music streaming and catalogue management app for discovering local vibes, syncing playlists, offline playback, and uploading original tracks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

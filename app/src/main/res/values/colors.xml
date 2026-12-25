@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vishify_bg_primary">#FF080D1C</color>
+    <color name="vishify_bg_secondary">#FF10182D</color>
+    <color name="vishify_mint">#FF70F0C4</color>
+    <color name="vishify_teal">#FF16BFA5</color>
+    <color name="vishify_deep_teal">#FF073F43</color>
+    <color name="vishify_deep_purple">#FF21143D</color>
+    <color name="vishify_purple">#FF8B5CF6</color>
+    <color name="vishify_error">#FFFF647C</color>
+    <color name="vishify_text_primary">#FFFFFFFF</color>
+    <color name="vishify_text_secondary">#FFB8C3D5</color>
+    <color name="vishify_notification_accent">#FF16BFA5</color>
+</resources>
